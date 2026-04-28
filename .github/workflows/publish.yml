@@ -1,0 +1,27 @@
+name: Publish Go SDK
+
+# Go modules don't have a publish step — tagging the repo is sufficient. The
+# Go module proxy (proxy.golang.org) ingests new tags within seconds. This
+# workflow just verifies the build, runs tests, and creates a GitHub Release
+# whose body becomes the changelog entry consumers can browse.
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # to create the GitHub Release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+      - run: go build ./...
+      - run: go test ./...
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
